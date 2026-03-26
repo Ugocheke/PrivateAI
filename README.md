@@ -6,7 +6,7 @@
 
 <h1 align="center">NextChat</h1>
 
-English / [简体中文](./README_CN.md)
+English
 
 <a href="https://trendshift.io/repositories/5973" target="_blank"><img src="https://trendshift.io/api/badge/repositories/5973" alt="ChatGPTNextWeb%2FChatGPT-Next-Web | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 
@@ -89,11 +89,11 @@ For enterprise inquiries, please contact: **business@nextchat.dev**
 - New in v2: create, share and debug your chat tools with prompt templates (mask)
 - Awesome prompts powered by [awesome-chatgpt-prompts-zh](https://github.com/PlexPt/awesome-chatgpt-prompts-zh) and [awesome-chatgpt-prompts](https://github.com/f/awesome-chatgpt-prompts)
 - Automatically compresses chat history to support long conversations while also saving your tokens
-- I18n: English, 简体中文, 繁体中文, 日本語, Français, Español, Italiano, Türkçe, Deutsch, Tiếng Việt, Русский, Čeština, 한국어, Indonesia
+- I18n: English, Simplified Chinese, Traditional Chinese, Japanese, French, Spanish, Italian, Turkish, German, Vietnamese, Russian, Czech, Korean, Indonesian
 
 <div align="center">
    
-![主界面](./docs/images/cover.png)
+![Main Interface](./docs/images/cover.png)
 
 </div>
 
@@ -142,7 +142,7 @@ We recommend that you follow the steps below to re-deploy:
 
 - Delete the original repository;
 - Use the fork button in the upper right corner of the page to fork this project;
-- Choose and deploy in Vercel again, [please see the detailed tutorial](./docs/vercel-cn.md).
+- Choose and deploy in Vercel again.
 
 ### Enable Automatic Updates
 
@@ -324,7 +324,7 @@ For ByteDance: use `modelName@bytedance=deploymentName` to customize model name 
 
 > Example: `+Doubao-lite-4k@bytedance=ep-xxxxx-xxx` will show option `Doubao-lite-4k(ByteDance)` in model list.
 
-### `DEFAULT_MODEL` （optional）
+### `DEFAULT_MODEL` (optional)
 
 Change default model
 
@@ -357,7 +357,7 @@ Customize Stability API url.
 
 ### `ENABLE_MCP` (optional)
 
-Enable MCP（Model Context Protocol）Feature
+Enable MCP (Model Context Protocol) Feature
 
 ### `SILICONFLOW_API_KEY` (optional)
 
@@ -431,7 +431,7 @@ If your proxy needs password, use:
 -e PROXY_URL="http://127.0.0.1:7890 user pass"
 ```
 
-If enable MCP, use：
+If enabling MCP, use:
 
 ```
 docker run -d -p 3000:3000 \
@@ -449,17 +449,16 @@ bash <(curl -s https://raw.githubusercontent.com/Yidadaa/ChatGPT-Next-Web/main/s
 
 ## Synchronizing Chat Records (UpStash)
 
-| [简体中文](./docs/synchronise-chat-logs-cn.md) | [English](./docs/synchronise-chat-logs-en.md) | [Italiano](./docs/synchronise-chat-logs-es.md) | [日本語](./docs/synchronise-chat-logs-ja.md) | [한국어](./docs/synchronise-chat-logs-ko.md)
+See documentation for synchronizing chat records with UpStash Redis.
 
 ## Documentation
 
 > Please go to the [docs][./docs] directory for more documentation instructions.
 
-- [Deploy with cloudflare (Deprecated)](./docs/cloudflare-pages-en.md)
-- [Frequent Ask Questions](./docs/faq-en.md)
-- [How to add a new translation](./docs/translation.md)
-- [How to use Vercel (No English)](./docs/vercel-cn.md)
-- [User Manual (Only Chinese, WIP)](./docs/user-manual-cn.md)
+- [Deploy with Cloudflare (Deprecated)](./docs/cloudflare-pages-en.md)
+- [Vercel Deployment Guide](./docs/vercel-en.md)
+- [Frequently Asked Questions](./docs/faq-en.md)
+- [How to Add a New Translation](./docs/translation.md)
 
 ## Translation
 
