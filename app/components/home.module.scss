@@ -1,10 +1,9 @@
 @mixin container {
   background-color: var(--white);
-  border: var(--border-in-light);
-  border-radius: 20px;
+  border: none;
+  border-radius: 24px;
   box-shadow: var(--shadow);
   color: var(--black);
-  background-color: var(--white);
   min-width: 600px;
   min-height: 370px;
   max-width: 1200px;
@@ -37,17 +36,41 @@
   }
 }
 
+/* ═══════════════════════════════════════════════
+   SIDEBAR  —  dark premium panel
+═══════════════════════════════════════════════ */
 .sidebar {
   top: 0;
   width: var(--sidebar-width);
   box-sizing: border-box;
   padding: 20px;
-  background-color: var(--second);
+  background-color: var(--sidebar-bg);
   display: flex;
   flex-direction: column;
-  box-shadow: inset -2px 0px 2px 0px rgb(0, 0, 0, 0.05);
   position: relative;
   transition: width ease 0.05s;
+
+  /* all direct text inherits the sidebar text colour */
+  color: var(--sidebar-text);
+
+  /* ── Re-map CSS variables so all child components  ── */
+  /* ── (buttons, inputs, etc.) use sidebar-safe tones ── */
+  --white: rgba(255, 255, 255, 0.07);
+  --black: rgba(241, 245, 249, 0.9);
+  --hover-color: rgba(255, 255, 255, 0.09);
+  --border-in-light: 1px solid rgba(255, 255, 255, 0.1);
+  --card-shadow: none;
+
+  /* subtle right-edge separator */
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1px;
+    height: 100%;
+    background: var(--sidebar-border);
+  }
 
   .sidebar-header-bar {
     display: flex;
@@ -59,13 +82,28 @@
       &:not(:last-child) {
         margin-right: 10px;
       }
+
+      /* override global button colours inside the sidebar */
+      button,
+      .icon-button {
+        color: var(--sidebar-text) !important;
+        border-color: rgba(255, 255, 255, 0.15) !important;
+        background-color: rgba(255, 255, 255, 0.07) !important;
+        width: 100%;
+
+        &:hover {
+          background-color: rgba(255, 255, 255, 0.12) !important;
+          border-color: rgba(0, 201, 167, 0.4) !important;
+          color: rgb(0, 201, 167) !important;
+        }
+      }
     }
   }
 
   &:hover,
   &:active {
     .sidebar-drag {
-      background-color: rgba($color: #000000, $alpha: 0.01);
+      background-color: rgba(255, 255, 255, 0.03);
 
       svg {
         opacity: 0.2;
@@ -82,7 +120,7 @@
   right: 0;
   height: 100%;
   width: $width;
-  background-color: rgba($color: #000000, $alpha: 0);
+  background-color: transparent;
   cursor: ew-resize;
   transition: all ease 0.3s;
   display: flex;
@@ -133,6 +171,7 @@
   }
 }
 
+/* ── Sidebar header ── */
 .sidebar-header {
   position: relative;
   padding-top: 20px;
@@ -140,6 +179,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+
   &-narrow {
     justify-content: center;
   }
@@ -155,54 +195,73 @@
 }
 
 .sidebar-title {
-  font-size: 20px;
-  font-weight: bold;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: #ffffff;
   animation: slide-in ease 0.3s;
+
+  /* teal-to-indigo gradient text */
+  background: linear-gradient(135deg, #00c9a7 0%, #818cf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .sidebar-sub-title {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 400;
+  color: var(--sidebar-sub-text);
   animation: slide-in ease 0.3s;
+  margin-top: 2px;
 }
 
 .sidebar-body {
   flex: 1;
   overflow: auto;
   overflow-x: hidden;
+
+  /* custom scrollbar for dark sidebar */
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
 }
 
+/* ── Chat list items inside the dark sidebar ── */
 .chat-item {
   padding: 10px 14px;
-  background-color: var(--white);
+  background-color: var(--sidebar-item-bg);
   border-radius: 10px;
-  margin-bottom: 10px;
-  box-shadow: var(--card-shadow);
-  transition: background-color 0.3s ease;
+  margin-bottom: 6px;
+  box-shadow: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
   cursor: pointer;
   user-select: none;
-  border: 2px solid transparent;
+  border: 1px solid transparent;
   position: relative;
   content-visibility: auto;
+  color: var(--sidebar-text);
 }
 
 .chat-item:hover {
-  background-color: var(--hover-color);
+  background-color: var(--sidebar-item-hover);
 }
 
 .chat-item-selected {
-  border-color: var(--primary);
+  background-color: var(--sidebar-item-active) !important;
+  border-color: var(--sidebar-item-active-border);
 }
 
 .chat-item-title {
-  font-size: 14px;
-  font-weight: bolder;
+  font-size: 13px;
+  font-weight: 600;
   display: block;
   width: calc(100% - 15px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   animation: slide-in ease 0.3s;
+  color: var(--sidebar-text);
 }
 
 .chat-item-delete {
@@ -215,20 +274,20 @@
 }
 
 .chat-item:hover > .chat-item-delete {
-  opacity: 0.5;
+  opacity: 0.4;
   transform: translateX(-4px);
 }
 
 .chat-item:hover > .chat-item-delete:hover {
-  opacity: 1;
+  opacity: 0.9;
 }
 
 .chat-item-info {
   display: flex;
   justify-content: space-between;
-  color: rgb(166, 166, 166);
-  font-size: 12px;
-  margin-top: 8px;
+  color: var(--sidebar-sub-text);
+  font-size: 11px;
+  margin-top: 5px;
   animation: slide-in ease 0.3s;
 }
 
@@ -239,6 +298,7 @@
   white-space: nowrap;
 }
 
+/* ── Narrow sidebar ── */
 .narrow-sidebar {
   .sidebar-title,
   .sidebar-sub-title {
@@ -280,7 +340,7 @@
   .chat-item-narrow {
     line-height: 0;
     font-weight: lighter;
-    color: var(--black);
+    color: var(--sidebar-text);
     transform: translateX(0);
     transition: all ease 0.3s;
     padding: 4px;
@@ -321,10 +381,31 @@
   }
 }
 
+/* ── Sidebar footer / tail ── */
 .sidebar-tail {
   display: flex;
   justify-content: space-between;
   padding-top: 20px;
+  border-top: 1px solid var(--sidebar-border);
+  margin-top: 10px;
+
+  /* icon buttons at the bottom of the dark sidebar */
+  button,
+  .icon-button {
+    color: var(--sidebar-text) !important;
+    border-color: var(--sidebar-border) !important;
+    background-color: transparent !important;
+
+    &:hover {
+      background-color: var(--sidebar-item-hover) !important;
+      color: var(--primary) !important;
+    }
+
+    svg {
+      filter: brightness(0) invert(1) !important;
+      opacity: 0.7;
+    }
+  }
 }
 
 .sidebar-actions {
@@ -335,6 +416,22 @@
   margin-right: 15px;
 }
 
+/* Make ALL sidebar SVGs visible on the dark background — must be !important  */
+/* to override the global .dark div:not(.no-dark) > svg { invert(0.5) } rule */
+.sidebar {
+  svg {
+    filter: brightness(0) invert(1) !important;
+    opacity: 0.72;
+  }
+
+  button:hover svg,
+  a:hover svg {
+    opacity: 1 !important;
+    filter: brightness(0) invert(1) sepia(1) saturate(4) hue-rotate(122deg) !important;
+  }
+}
+
+/* ── Loading ── */
 .loading-content {
   display: flex;
   flex-direction: column;
