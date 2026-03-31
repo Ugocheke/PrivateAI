@@ -44,15 +44,9 @@
 
 .chat-input-actions {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 5px;
-
-  &-end {
-    display: flex;
-    margin-left: auto;
-    gap: 5px;
-  }
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
 
   .chat-input-action {
     display: inline-flex;
@@ -98,6 +92,228 @@
       justify-content: center;
     }
   }
+}
+
+/* ── Top action bar: [Tools ▾] ··· [Model ▾] ── */
+.chat-actions-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-actions-left {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.chat-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* ── Tools button ── */
+.tools-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: var(--border-in-light);
+  background-color: var(--white);
+  color: var(--black);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  &-active {
+    border-color: var(--primary);
+    color: var(--primary);
+    background-color: rgba(0, 0, 0, 0.03);
+  }
+
+  &-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  &-label {
+    font-weight: 500;
+  }
+
+  &-chevron {
+    font-size: 9px;
+    opacity: 0.55;
+    margin-left: 1px;
+  }
+}
+
+/* ── Tools dropdown menu ── */
+.tools-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  background-color: var(--white);
+  border: var(--border-in-light);
+  border-radius: 14px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  padding: 6px;
+  z-index: 200;
+  min-width: 220px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  animation: tools-menu-in 0.18s ease;
+}
+
+@keyframes tools-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tool-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--black);
+  font-size: 12px;
+  font-family: inherit;
+  transition: background-color 0.15s, color 0.15s;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: var(--primary);
+  }
+
+  &-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    opacity: 0.75;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  &-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 90px;
+  }
+}
+
+/* ── Model selector button ── */
+.model-selector-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: var(--border-in-light);
+  background-color: var(--white);
+  color: var(--black);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.2s, color 0.2s;
+  max-width: 200px;
+
+  &:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .model-btn-icon {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .model-btn-name {
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 130px;
+  }
+}
+
+/* ── Image upload "+" button inside the textarea ── */
+/* Positioned relative to .chat-input-panel (which has position:relative) */
+/* Panel has padding: 20px, so the label starts at x=20 from panel left.  */
+/* left: 28px = 8px inside the label from its left edge                    */
+/* bottom: 30px = 10px above the label's bottom edge                       */
+.chat-input-plus {
+  position: absolute;
+  left: 28px;
+  bottom: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: var(--border-in-light);
+  background-color: var(--white);
+  color: var(--black);
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.2s, color 0.2s;
+  box-shadow: var(--card-shadow);
+  z-index: 1;
+
+  &:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* adjust textarea left padding when "+" is visible              */
+/* 28px (panel padding + 8px) + 28px (btn width) + 8px margin   */
+.chat-input-with-plus {
+  padding-left: 52px !important;
 }
 
 .prompt-toast {

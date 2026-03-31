@@ -162,6 +162,44 @@ const MCPAction = () => {
   );
 };
 
+const MCPMenuAction = ({
+  styles,
+}: {
+  styles: Record<string, string>;
+}) => {
+  const navigate = useNavigate();
+  const [count, setCount] = useState<number>(0);
+  const [mcpEnabled, setMcpEnabled] = useState(false);
+
+  useEffect(() => {
+    const check = async () => {
+      const enabled = await isMcpEnabled();
+      setMcpEnabled(enabled);
+      if (enabled) {
+        const cnt = await getAvailableClientsCount();
+        setCount(cnt);
+      }
+    };
+    check();
+  }, []);
+
+  if (!mcpEnabled) return null;
+
+  return (
+    <div
+      className={styles["tool-menu-item"]}
+      onClick={() => navigate(Path.McpMarket)}
+    >
+      <div className={styles["tool-menu-item-icon"]}>
+        <McpToolIcon />
+      </div>
+      <span className={styles["tool-menu-item-label"]}>
+        {`MCP${count ? ` (${count})` : ""}`}
+      </span>
+    </div>
+  );
+};
+
 export function SessionConfigModel(props: { onClose: () => void }) {
   const chatStore = useChatStore();
   const session = chatStore.currentSession();
@@ -559,7 +597,22 @@ export function ChatActions(props: {
   const [showSizeSelector, setShowSizeSelector] = useState(false);
   const [showQualitySelector, setShowQualitySelector] = useState(false);
   const [showStyleSelector, setShowStyleSelector] = useState(false);
+  const [showToolsMenu, setShowToolsMenu] = useState(false);
+  const toolsMenuRef = useRef<HTMLDivElement>(null);
   const modelSizes = getModelSizes(currentModel);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (
+        toolsMenuRef.current &&
+        !toolsMenuRef.current.contains(e.target as Node)
+      ) {
+        setShowToolsMenu(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
   const dalle3Qualitys: DalleQuality[] = ["standard", "hd"];
   const dalle3Styles: DalleStyle[] = ["vivid", "natural"];
   const currentSize =
@@ -596,253 +649,273 @@ export function ChatActions(props: {
     }
   }, [chatStore, currentModel, models, session]);
 
+  const themeIcon =
+    theme === Theme.Auto ? (
+      <AutoIcon />
+    ) : theme === Theme.Light ? (
+      <LightIcon />
+    ) : (
+      <DarkIcon />
+    );
+
+  function ToolMenuItem({
+    icon,
+    label,
+    onClick,
+  }: {
+    icon: JSX.Element;
+    label: string;
+    onClick: () => void;
+  }) {
+    return (
+      <div
+        className={styles["tool-menu-item"]}
+        onClick={() => {
+          onClick();
+          setShowToolsMenu(false);
+        }}
+      >
+        <div className={styles["tool-menu-item-icon"]}>{icon}</div>
+        <span className={styles["tool-menu-item-label"]}>{label}</span>
+      </div>
+    );
+  }
+
   return (
     <div className={styles["chat-input-actions"]}>
-      <>
-        {couldStop && (
-          <ChatAction
-            onClick={stopAll}
-            text={Locale.Chat.InputActions.Stop}
-            icon={<StopIcon />}
-          />
-        )}
-        {!props.hitBottom && (
-          <ChatAction
-            onClick={props.scrollToBottom}
-            text={Locale.Chat.InputActions.ToBottom}
-            icon={<BottomIcon />}
-          />
-        )}
-        {props.hitBottom && (
-          <ChatAction
-            onClick={props.showPromptModal}
-            text={Locale.Chat.InputActions.Settings}
-            icon={<SettingsIcon />}
-          />
-        )}
+      <div className={styles["chat-actions-top-bar"]}>
+        {/* Left: Tools dropdown */}
+        <div className={styles["chat-actions-left"]} ref={toolsMenuRef}>
+          <button
+            className={
+              showToolsMenu
+                ? `${styles["tools-btn"]} ${styles["tools-btn-active"]}`
+                : styles["tools-btn"]
+            }
+            onClick={() => setShowToolsMenu(!showToolsMenu)}
+          >
+            <span className={styles["tools-btn-icon"]}>
+              <SettingsIcon />
+            </span>
+            <span className={styles["tools-btn-label"]}>Tools</span>
+            <span className={styles["tools-btn-chevron"]}>▾</span>
+          </button>
 
-        {showUploadImage && (
-          <ChatAction
-            onClick={props.uploadImage}
-            text={Locale.Chat.InputActions.UploadImage}
-            icon={props.uploading ? <LoadingButtonIcon /> : <ImageIcon />}
-          />
-        )}
-        <ChatAction
-          onClick={nextTheme}
-          text={Locale.Chat.InputActions.Theme[theme]}
-          icon={
-            <>
-              {theme === Theme.Auto ? (
-                <AutoIcon />
-              ) : theme === Theme.Light ? (
-                <LightIcon />
-              ) : theme === Theme.Dark ? (
-                <DarkIcon />
-              ) : null}
-            </>
-          }
-        />
+          {showToolsMenu && (
+            <div className={styles["tools-menu"]}>
+              {couldStop && (
+                <ToolMenuItem
+                  onClick={stopAll}
+                  icon={<StopIcon />}
+                  label={Locale.Chat.InputActions.Stop}
+                />
+              )}
+              {!props.hitBottom && (
+                <ToolMenuItem
+                  onClick={props.scrollToBottom}
+                  icon={<BottomIcon />}
+                  label={Locale.Chat.InputActions.ToBottom}
+                />
+              )}
+              <ToolMenuItem
+                onClick={props.showPromptModal}
+                icon={<SettingsIcon />}
+                label={Locale.Chat.InputActions.Settings}
+              />
+              <ToolMenuItem
+                onClick={nextTheme}
+                icon={themeIcon}
+                label={Locale.Chat.InputActions.Theme[theme]}
+              />
+              <ToolMenuItem
+                onClick={props.showPromptHints}
+                icon={<PromptIcon />}
+                label={Locale.Chat.InputActions.Prompt}
+              />
+              <ToolMenuItem
+                onClick={() => navigate(Path.Masks)}
+                icon={<MaskIcon />}
+                label={Locale.Chat.InputActions.Masks}
+              />
+              <ToolMenuItem
+                icon={<BreakIcon />}
+                label={Locale.Chat.InputActions.Clear}
+                onClick={() => {
+                  chatStore.updateTargetSession(session, (session) => {
+                    if (
+                      session.clearContextIndex === session.messages.length
+                    ) {
+                      session.clearContextIndex = undefined;
+                    } else {
+                      session.clearContextIndex = session.messages.length;
+                      session.memoryPrompt = "";
+                    }
+                  });
+                }}
+              />
+              {showPlugins(currentProviderName, currentModel) && (
+                <ToolMenuItem
+                  icon={<PluginIcon />}
+                  label={Locale.Plugin.Name}
+                  onClick={() => {
+                    if (pluginStore.getAll().length === 0) {
+                      navigate(Path.Plugins);
+                    } else {
+                      setShowPluginSelector(true);
+                    }
+                  }}
+                />
+              )}
+              {!isMobileScreen && (
+                <ToolMenuItem
+                  icon={<ShortcutkeyIcon />}
+                  label={Locale.Chat.ShortcutKey.Title}
+                  onClick={() => props.setShowShortcutKeyModal(true)}
+                />
+              )}
+              {!isMobileScreen && <MCPMenuAction styles={styles} />}
+              {supportsCustomSize(currentModel) && (
+                <ToolMenuItem
+                  onClick={() => setShowSizeSelector(true)}
+                  icon={<SizeIcon />}
+                  label={currentSize}
+                />
+              )}
+              {isDalle3(currentModel) && (
+                <ToolMenuItem
+                  onClick={() => setShowQualitySelector(true)}
+                  icon={<QualityIcon />}
+                  label={currentQuality}
+                />
+              )}
+              {isDalle3(currentModel) && (
+                <ToolMenuItem
+                  onClick={() => setShowStyleSelector(true)}
+                  icon={<StyleIcon />}
+                  label={currentStyle}
+                />
+              )}
+            </div>
+          )}
+        </div>
 
-        <ChatAction
-          onClick={props.showPromptHints}
-          text={Locale.Chat.InputActions.Prompt}
-          icon={<PromptIcon />}
-        />
+        {/* Right: Realtime + Model selector */}
+        <div className={styles["chat-actions-right"]}>
+          {config.realtimeConfig.enable && (
+            <ChatAction
+              onClick={() => props.setShowChatSidePanel(true)}
+              text={"Realtime Chat"}
+              icon={<HeadphoneIcon />}
+            />
+          )}
+          <button
+            className={styles["model-selector-btn"]}
+            onClick={() => setShowModelSelector(true)}
+          >
+            <span className={styles["model-btn-icon"]}>
+              <RobotIcon />
+            </span>
+            <span className={styles["model-btn-name"]} title={currentModelName}>
+              {currentModelName || "Select Model"}
+            </span>
+            <span className={styles["tools-btn-chevron"]}>▾</span>
+          </button>
+        </div>
+      </div>
 
-        <ChatAction
-          onClick={() => {
-            navigate(Path.Masks);
-          }}
-          text={Locale.Chat.InputActions.Masks}
-          icon={<MaskIcon />}
-        />
-
-        <ChatAction
-          text={Locale.Chat.InputActions.Clear}
-          icon={<BreakIcon />}
-          onClick={() => {
+      {/* Selectors */}
+      {showModelSelector && (
+        <Selector
+          defaultSelectedValue={`${currentModel}@${currentProviderName}`}
+          items={models.map((m) => ({
+            title: `${m.displayName}${
+              m?.provider?.providerName
+                ? " (" + m?.provider?.providerName + ")"
+                : ""
+            }`,
+            value: `${m.name}@${m?.provider?.providerName}`,
+          }))}
+          onClose={() => setShowModelSelector(false)}
+          onSelection={(s) => {
+            if (s.length === 0) return;
+            const [model, providerName] = getModelProvider(s[0]);
             chatStore.updateTargetSession(session, (session) => {
-              if (session.clearContextIndex === session.messages.length) {
-                session.clearContextIndex = undefined;
-              } else {
-                session.clearContextIndex = session.messages.length;
-                session.memoryPrompt = ""; // will clear memory
-              }
+              session.mask.modelConfig.model = model as ModelType;
+              session.mask.modelConfig.providerName =
+                providerName as ServiceProvider;
+              session.mask.syncGlobalConfig = false;
+            });
+            if (providerName === "ByteDance") {
+              const selectedModel = models.find(
+                (m) =>
+                  m.name === model &&
+                  m?.provider?.providerName === providerName,
+              );
+              showToast(selectedModel?.displayName ?? "");
+            } else {
+              showToast(model);
+            }
+          }}
+        />
+      )}
+      {showPluginSelector && (
+        <Selector
+          multiple
+          defaultSelectedValue={chatStore.currentSession().mask?.plugin}
+          items={pluginStore.getAll().map((item) => ({
+            title: `${item?.title}@${item?.version}`,
+            value: item?.id,
+          }))}
+          onClose={() => setShowPluginSelector(false)}
+          onSelection={(s) => {
+            chatStore.updateTargetSession(session, (session) => {
+              session.mask.plugin = s as string[];
             });
           }}
         />
-
-        <ChatAction
-          onClick={() => setShowModelSelector(true)}
-          text={currentModelName}
-          icon={<RobotIcon />}
+      )}
+      {showSizeSelector && (
+        <Selector
+          defaultSelectedValue={currentSize}
+          items={modelSizes.map((m) => ({ title: m, value: m }))}
+          onClose={() => setShowSizeSelector(false)}
+          onSelection={(s) => {
+            if (s.length === 0) return;
+            chatStore.updateTargetSession(session, (session) => {
+              session.mask.modelConfig.size = s[0];
+            });
+            showToast(s[0]);
+          }}
         />
-
-        {showModelSelector && (
-          <Selector
-            defaultSelectedValue={`${currentModel}@${currentProviderName}`}
-            items={models.map((m) => ({
-              title: `${m.displayName}${
-                m?.provider?.providerName
-                  ? " (" + m?.provider?.providerName + ")"
-                  : ""
-              }`,
-              value: `${m.name}@${m?.provider?.providerName}`,
-            }))}
-            onClose={() => setShowModelSelector(false)}
-            onSelection={(s) => {
-              if (s.length === 0) return;
-              const [model, providerName] = getModelProvider(s[0]);
-              chatStore.updateTargetSession(session, (session) => {
-                session.mask.modelConfig.model = model as ModelType;
-                session.mask.modelConfig.providerName =
-                  providerName as ServiceProvider;
-                session.mask.syncGlobalConfig = false;
-              });
-              if (providerName == "ByteDance") {
-                const selectedModel = models.find(
-                  (m) =>
-                    m.name == model &&
-                    m?.provider?.providerName == providerName,
-                );
-                showToast(selectedModel?.displayName ?? "");
-              } else {
-                showToast(model);
-              }
-            }}
-          />
-        )}
-
-        {supportsCustomSize(currentModel) && (
-          <ChatAction
-            onClick={() => setShowSizeSelector(true)}
-            text={currentSize}
-            icon={<SizeIcon />}
-          />
-        )}
-
-        {showSizeSelector && (
-          <Selector
-            defaultSelectedValue={currentSize}
-            items={modelSizes.map((m) => ({
-              title: m,
-              value: m,
-            }))}
-            onClose={() => setShowSizeSelector(false)}
-            onSelection={(s) => {
-              if (s.length === 0) return;
-              const size = s[0];
-              chatStore.updateTargetSession(session, (session) => {
-                session.mask.modelConfig.size = size;
-              });
-              showToast(size);
-            }}
-          />
-        )}
-
-        {isDalle3(currentModel) && (
-          <ChatAction
-            onClick={() => setShowQualitySelector(true)}
-            text={currentQuality}
-            icon={<QualityIcon />}
-          />
-        )}
-
-        {showQualitySelector && (
-          <Selector
-            defaultSelectedValue={currentQuality}
-            items={dalle3Qualitys.map((m) => ({
-              title: m,
-              value: m,
-            }))}
-            onClose={() => setShowQualitySelector(false)}
-            onSelection={(q) => {
-              if (q.length === 0) return;
-              const quality = q[0];
-              chatStore.updateTargetSession(session, (session) => {
-                session.mask.modelConfig.quality = quality;
-              });
-              showToast(quality);
-            }}
-          />
-        )}
-
-        {isDalle3(currentModel) && (
-          <ChatAction
-            onClick={() => setShowStyleSelector(true)}
-            text={currentStyle}
-            icon={<StyleIcon />}
-          />
-        )}
-
-        {showStyleSelector && (
-          <Selector
-            defaultSelectedValue={currentStyle}
-            items={dalle3Styles.map((m) => ({
-              title: m,
-              value: m,
-            }))}
-            onClose={() => setShowStyleSelector(false)}
-            onSelection={(s) => {
-              if (s.length === 0) return;
-              const style = s[0];
-              chatStore.updateTargetSession(session, (session) => {
-                session.mask.modelConfig.style = style;
-              });
-              showToast(style);
-            }}
-          />
-        )}
-
-        {showPlugins(currentProviderName, currentModel) && (
-          <ChatAction
-            onClick={() => {
-              if (pluginStore.getAll().length == 0) {
-                navigate(Path.Plugins);
-              } else {
-                setShowPluginSelector(true);
-              }
-            }}
-            text={Locale.Plugin.Name}
-            icon={<PluginIcon />}
-          />
-        )}
-        {showPluginSelector && (
-          <Selector
-            multiple
-            defaultSelectedValue={chatStore.currentSession().mask?.plugin}
-            items={pluginStore.getAll().map((item) => ({
-              title: `${item?.title}@${item?.version}`,
-              value: item?.id,
-            }))}
-            onClose={() => setShowPluginSelector(false)}
-            onSelection={(s) => {
-              chatStore.updateTargetSession(session, (session) => {
-                session.mask.plugin = s as string[];
-              });
-            }}
-          />
-        )}
-
-        {!isMobileScreen && (
-          <ChatAction
-            onClick={() => props.setShowShortcutKeyModal(true)}
-            text={Locale.Chat.ShortcutKey.Title}
-            icon={<ShortcutkeyIcon />}
-          />
-        )}
-        {!isMobileScreen && <MCPAction />}
-      </>
-      <div className={styles["chat-input-actions-end"]}>
-        {config.realtimeConfig.enable && (
-          <ChatAction
-            onClick={() => props.setShowChatSidePanel(true)}
-            text={"Realtime Chat"}
-            icon={<HeadphoneIcon />}
-          />
-        )}
-      </div>
+      )}
+      {showQualitySelector && (
+        <Selector
+          defaultSelectedValue={currentQuality}
+          items={dalle3Qualitys.map((m) => ({ title: m, value: m }))}
+          onClose={() => setShowQualitySelector(false)}
+          onSelection={(q) => {
+            if (q.length === 0) return;
+            chatStore.updateTargetSession(session, (session) => {
+              session.mask.modelConfig.quality = q[0];
+            });
+            showToast(q[0]);
+          }}
+        />
+      )}
+      {showStyleSelector && (
+        <Selector
+          defaultSelectedValue={currentStyle}
+          items={dalle3Styles.map((m) => ({ title: m, value: m }))}
+          onClose={() => setShowStyleSelector(false)}
+          onSelection={(s) => {
+            if (s.length === 0) return;
+            chatStore.updateTargetSession(session, (session) => {
+              session.mask.modelConfig.style = s[0];
+            });
+            showToast(s[0]);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -2075,10 +2148,24 @@ function _Chat() {
                 })}
                 htmlFor="chat-input"
               >
+                {isVisionModel(session.mask.modelConfig.model) && (
+                  <button
+                    type="button"
+                    className={styles["chat-input-plus"]}
+                    onClick={uploadImage}
+                    title={Locale.Chat.InputActions.UploadImage}
+                  >
+                    {uploading ? <LoadingButtonIcon /> : <ImageIcon />}
+                  </button>
+                )}
                 <textarea
                   id="chat-input"
                   ref={inputRef}
-                  className={styles["chat-input"]}
+                  className={clsx(styles["chat-input"], {
+                    [styles["chat-input-with-plus"]]: isVisionModel(
+                      session.mask.modelConfig.model,
+                    ),
+                  })}
                   placeholder={Locale.Chat.Input(submitKey)}
                   onInput={(e) => onInput(e.currentTarget.value)}
                   value={userInput}
