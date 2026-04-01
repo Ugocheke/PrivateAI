@@ -1,0 +1,21 @@
+[2K[1G[1myarn run v1.22.22[22m
+[2K[1G[2m$ concurrently -r "yarn run mask:watch" "next dev -p 5000 -H 0.0.0.0"[22m
+[2K[1G[2m$ npx watch "yarn mask" app/masks[22m
+[Next] build mode standalone
+[Next] build with chunk:  [33mtrue[39m
+ [31m[1m⨯[22m[39m Failed to start server
+Error: listen EADDRINUSE: address already in use 0.0.0.0:5000
+[90m    at Server.setupListenHandle [as _listen2] (node:net:1940:16)[39m
+[90m    at listenInCluster (node:net:1997:12)[39m
+[90m    at node:net:2206:7[39m
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)[39m {
+  code: [32m'EADDRINUSE'[39m,
+  errno: [33m-98[39m,
+  syscall: [32m'listen'[39m,
+  address: [32m'0.0.0.0'[39m,
+  port: [33m5000[39m
+}
+[1G[0K⠙[?25h
+[1G[0K> Watching app/masks
+[2K[1G[2m$ npx tsx app/masks/build.ts[22m
+[1G[0K⠙[1G[0K[1G[0K⠙[1G[0K
